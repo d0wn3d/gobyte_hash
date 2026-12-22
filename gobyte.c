@@ -1,14 +1,9 @@
 #include "gobyte.h"
-#include <stdlib.h>
-#include <stdint.h>
-#include <string.h>
-#include <stdio.h>
 
-// NeoScrypt ==> Scrypt,ChaCha,Salsa20,SHA-256,Blake2s | TODO: maybe implement these separately later
-#include "sha3/neoscrypt.h" // Gobyte's NeoScrypt implementation
+#include "sha3/neoscrypt.h"
 
-void gobyte_hash(const char *input, int len, char *output)
+int gobyte_hash(const char* input, char* output)
 {
-    // neoscrypt writes 32 bytes directly into the 'output' memory address
-    neoscrypt((unsigned char *)input, (unsigned char *)output, 0);
+    /* Profile 0x0 is the one GoByte uses: FastKDF-BLAKE2s, Salsa20/20, ChaCha20/20. */
+    return neoscrypt((const unsigned char*)input, (unsigned char*)output, 0x0);
 }

@@ -3,39 +3,28 @@
 
 #include "gobyte.h"
 
-#if PY_MAJOR_VERSION >= 3 || PY_MAJOR_VERSION == 3 && PY_MINOR_VERSION >= 7
-#define SIZE_ARG_TYPE Py_ssize_t
-#else
-#define SIZE_ARG_TYPE int
-#endif
-
 static PyObject *gobyte_getpowhash(PyObject *self, PyObject *args)
 {
-    char *output;
-    PyObject *value;
-#if PY_MAJOR_VERSION >= 3
-    PyBytesObject *input;
-#else
-    PyStringObject *input;
-#endif
+    char output[GOBYTE_HASH_SIZE];
+    PyObject *input;
+
+    (void)self;
+    /* "S" only accepts a bytes object (str on Python 2). */
     if (!PyArg_ParseTuple(args, "S", &input))
         return NULL;
-    Py_INCREF(input);
-    output = PyMem_Malloc(32);
 
-#if PY_MAJOR_VERSION >= 3
-    gobyte_hash((char *)PyBytes_AsString((PyObject*) input), (int)PyBytes_Size((PyObject*) input), output);
-#else
-    gobyte_hash((char *)PyString_AsString((PyObject*) input), (int)PyString_Size((PyObject*) input), output);
-#endif
-    Py_DECREF(input);
-#if PY_MAJOR_VERSION >= 3
-    value = Py_BuildValue("y#", output, (SIZE_ARG_TYPE)32);
-#else
-    value = Py_BuildValue("s#", output, 32);
-#endif
-    PyMem_Free(output);
-    return value;
+    if (PyBytes_GET_SIZE(input) != GOBYTE_HEADER_SIZE) {
+        PyErr_Format(PyExc_ValueError, "block header must be %d bytes, got %zd",
+                     GOBYTE_HEADER_SIZE, PyBytes_GET_SIZE(input));
+        return NULL;
+    }
+
+    if (gobyte_hash(PyBytes_AS_STRING(input), output) != 0) {
+        PyErr_SetString(PyExc_RuntimeError, "NeoScrypt hashing failed");
+        return NULL;
+    }
+
+    return PyBytes_FromStringAndSize(output, GOBYTE_HASH_SIZE);
 }
 
 static PyMethodDef GoByteMethods[] = {
