@@ -23,14 +23,9 @@ gobyte_hash_module = Extension('gobyte_hash',
                                           'gobyte.c',
                                           'sha3/neoscrypt.c'],
                                include_dirs=['.', './sha3'],
-                               define_macros=[
-                                   # FORCE GENERIC C (Disables buggy ASM on CI)
-                                   ('OPT', '0'), 
-                                   ('GENERIC', '1')
-                               ],
-                               extra_compile_args=['-O2', '-fcommon'])
+                               extra_compile_args=['-O2'])
 
 setup (name = 'gobyte_hash',
-       version = '1.4.0',
+       version = '1.4.1',
        description = 'Binding for GoByte NeoScrypt proof of work hashing.',
        ext_modules = [gobyte_hash_module])
